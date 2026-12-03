@@ -3,9 +3,11 @@ name: Check image sizes
 # `fields.image` in Keystatic has no size validation, so nothing stops an editor
 # uploading a 6 MB camera JPEG. Every image committed here is permanent history,
 # so reject the oversized ones at the door.
+#
+# Every pull request runs it, images changed or not, because it is a required
+# check on main: a path filter would leave text-only PRs waiting forever.
 on:
   pull_request:
-    paths: ["images/**"]
   push:
     branches: [main]
     paths: ["images/**"]
