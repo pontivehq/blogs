@@ -3,7 +3,7 @@
 The posts, authors and tags behind **https://pontive.com/blog**.
 
 This repo holds content only — no application code. The website
-(`revotech-group/pontive-website`) reads it at build time, so a commit here
+(`pontivehq/website`) reads it at build time, so a commit here
 triggers a rebuild of the site.
 
 ## Writing a post
@@ -82,7 +82,7 @@ images/authors/         portraits
 
 ## For developers
 
-The website (`revotech-group/pontive-website`) reads this repo at build time via
+The website (`pontivehq/website`) reads this repo at build time via
 Keystatic's GitHub reader — no token, because this repo is public.
 
 A push here does not produce a commit there, so

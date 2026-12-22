@@ -1,6 +1,6 @@
 name: Rebuild website
 
-# Content lives here, but the site is built from revotech-group/pontive-website.
+# Content lives here, but the site is built from pontivehq/website.
 # A commit in this repo produces no commit there, so Vercel would never notice —
 # this workflow pokes it with a deploy hook.
 #
