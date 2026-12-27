@@ -1,0 +1,172 @@
+---
+title: Your AI agent just issued a refund. Who approved it?
+excerpt: >-
+  AI agents can now issue refunds, delete records and pay invoices. Give each
+  one its own identity, and put a person in front of the actions that matter.
+publishedAt: 2026-12-27
+draft: true
+featured: false
+authors:
+  - mehdi-soltany
+tags:
+  - insight
+cover:
+  image: /content-images/blog/ai-agent-refund-who-approved-it/cover.webp
+  alt: An audit log line for a $250 refund that names Maya as the user
+seo: {}
+---
+A customer writes in: “We were charged twice for our annual upgrade.” Your support agent reads the ticket, finds order 1002 and refunds all $250. It takes four seconds.
+
+There was no second charge. It was a pending hold that would have cleared by itself.
+
+So you open the log to see who approved the refund. It says Maya, from support. Maya was at lunch.
+
+## Two shortcuts that hide who acted
+
+There are two quick ways to connect an agent to your product, and both lose the answer.
+
+**Let it use Maya’s login.** The agent can now do everything Maya can do. The log says Maya because, as far as your system knows, it was Maya.
+
+**Give it a shared API key.** Maya is no longer blamed, but every agent using that key looks the same. The key collects every permission any of them ever needed, and switching it off to stop one agent stops them all.
+
+## Give the agent its own name
+
+Register the agent in its own right, and let it act on behalf of a person. Its token then carries both names:
+
+```json
+{
+  "sub": "user_maya",
+  "act": { "sub": "agt_support" },
+  "org_id": "org_acme"
+}
+```
+
+`sub` is the person. `act` is the agent. Your API can now tell “Maya” from “the support agent, for Maya”.
+
+It also gives you a useful limit: the agent can do only what both of them are allowed to do. If Maya can’t refund an order, neither can an agent acting for her. If the agent was never given refunds, Maya’s access doesn’t lend it any.
+
+## Some actions need a person
+
+Identity tells you who acted. It would not have saved order 1002. Maya can issue refunds, the agent can issue refunds, so the refund goes through.
+
+What’s missing is a person saying yes first.
+
+You could put that in the agent’s prompt or its code. But then the agent decides when to ask, and an agent that skips the step skips the approval. The rule belongs with the API being called.
+
+In Pontive, it’s one approval rule:
+
+```sh
+curl -X POST "https://api.us.pontive.com/v1/approval-rules" \
+  -H "Authorization: Bearer $PONTIVE_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "action": { "type": "permission", "resource_type": "order", "permission": "order_refund" },
+    "callers": "all_agents",
+    "approver": { "type": "permission", "permission": "refund_approve", "on": "resource", "exclude_user": true },
+    "pending_seconds": 3600,
+    "description": "Refunds issued by an AI need a second person."
+  }'
+```
+
+In plain words: when any of your agents tries to refund an order, someone who can approve refunds has to agree, and it can’t be the person the agent is acting for. Maya can’t wave through her own agent’s refund. The request waits for an hour, then expires.
+
+<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/two-checks.webp" alt="The support agent, acting for Maya, asks to refund order 1002. First check: can both of them refund orders? If not, it is refused and nobody is asked. Second check: does Priya in finance agree? If not, no money moves. If both pass, the refund goes through once." caption="Permission is checked first, then a person decides." width="content" />
+
+No one is asked to approve something the agent couldn’t do anyway. If Maya or the agent lacks the permission, the refund is refused before it reaches finance.
+
+## Check just before the money moves
+
+Your refund endpoint asks Pontive right before it acts:
+
+```ts
+import { approvalDigest, ApprovalError } from "@pontive/server/authorization";
+
+try {
+  const ok = await authz.check(principal, "order_refund", { type: "order", id: order.id }, {
+    approval: {
+      summary: `Refund order ${order.number}, ${order.total} to ${order.customer}`,
+      detailsDigest: await approvalDigest({
+        order: order.number,
+        amount: order.amount,
+        currency: order.currency,
+      }),
+    },
+  });
+  if (!ok) return new Response("forbidden", { status: 403 });
+} catch (err) {
+  if (err instanceof ApprovalError) return err.toResponse();
+  throw err;
+}
+
+// issue the refund
+```
+
+Two fields do the work:
+
+* `summary` is what the approver reads.
+* `detailsDigest` ties the approval to this order, this amount and this currency. If the agent comes back with a different amount, the earlier approval doesn’t count and a new request is made.
+
+Until someone decides, the agent gets a clear answer it can act on:
+
+```json
+{
+  "error": {
+    "code": "approval_required",
+    "approval_request_id": "apr_...",
+    "approval_url": "https://auth.acme.com/approve?approval_request=apr_...",
+    "retry_after": 5
+  }
+}
+```
+
+## What the approver sees
+
+People who can approve refunds get an email with a link. They sign in and see:
+
+* which agent is asking, and who it is acting for
+* the action, and the summary your server wrote
+* the reason you gave in the rule
+* how long is left to decide
+
+Then they approve or deny, and can add a note.
+
+| Decision  | What happens to the refund                                                                   |
+| --------- | -------------------------------------------------------------------------------------------- |
+| Approve   | The agent’s next identical call goes through once, if it comes within five minutes.          |
+| Deny      | It is refused. If the agent tries again, that is a new request, and a person is asked again. |
+| No answer | The request expires and no money moves.                                                      |
+
+Only people can approve. An agent, a service account or a secret key can’t, so an agent has no way to approve itself.
+
+## Back to order 1002
+
+The agent reads the same ticket and asks for the same $250 refund. This time it stops.
+
+Priya in finance opens the link, checks the payment, sees a single charge and denies the request. No money moves, and the customer gets the right answer about the pending hold.
+
+The record now reads: requested by the support agent, for Maya. Denied by Priya.
+
+If the agent keeps getting it wrong, you switch it off. Maya keeps working.
+
+## Start with one action
+
+Not every action needs a person. If people are asked about everything, they stop reading and approve out of habit. Save it for actions that:
+
+* move money
+* delete something you can’t bring back
+* change who has access
+* send something to a customer in your name
+
+Pick the one you would least like an agent to get wrong. Give the agent its own identity, then put a rule on that action.
+
+<Details summary="What about AI apps my customers connect themselves?">
+  The rule above covers agents you register. Apps that your users connect, such as Claude or ChatGPT, are a separate group, so they need a second rule for the same action with `"callers": "third_party_clients"`.
+</Details>
+
+<Details summary="What do I need to set up first?">
+  A registered agent, and the `order` type with its `order_refund` and `refund_approve` permissions. Permissions on your own types, such as `order`, use fine-grained authorization, so check that your plan includes it.
+</Details>
+
+The [agent approvals guide](/docs/guides/agent-approvals) has the full setup in TypeScript, Python and Go, including MCP tools.
+
+<Cta title="Put a person in front of the actions that matter" description="Agent identity, permissions and approvals on one model." label="Request early access" href="/waitlist" />
