@@ -1,8 +1,8 @@
 ---
 title: Your AI agent just issued a refund. Who approved it?
 excerpt: >-
-  The story of a $250 refund nobody approved, the two shortcuts behind it, and
-  how to let an AI agent act for someone without losing track of who decided.
+  An AI agent refunds a customer who was never charged twice, and the log blames
+  someone who was at lunch. Here’s how one team puts it right.
 publishedAt: 2026-12-27
 draft: false
 featured: false
@@ -15,125 +15,66 @@ cover:
   alt: An audit log line for a $250 refund that names Maya as the user
 seo: {}
 ---
-A customer writes in: “We were charged twice for our annual upgrade.” The support team’s AI agent reads the ticket, finds order 1002 and refunds all $250. It takes four seconds.
+Picture a small software company on an ordinary Tuesday. A customer writes to support to say they’ve been charged twice for their annual upgrade. The company has recently put an AI agent on the support queue, so nobody needs to pick the ticket up. The agent reads it, finds order 1002, sees a payment of $250 and sends the money back. The whole thing takes four seconds, and the customer has a friendly reply before anyone on the team has noticed the ticket.
 
-There was no second charge. It was a pending hold that would have cleared by itself.
+The trouble is that the customer was never charged twice. What they saw on their bank statement was a pending hold, the kind that disappears by itself after a few days. The company has just given away a year of its product, and it doesn’t find out until the next morning, when Priya in finance is going through the payments and one refund doesn’t add up.
 
-The next morning, someone in finance notices the refund and opens the log to see who approved it. It says Maya, from support.
+She does what anyone would do and opens the log to see who approved it. The log says Maya, from support. So Priya walks over to ask her about it, and Maya has no idea what she’s talking about. She was at lunch.
 
-Maya was at lunch.
+## The log was only repeating what it was told
 
-This story is made up, but the setup behind it is easy to build by accident. Nobody was careless. The agent did what it was allowed to do, and the log recorded what it was told. So where did it go wrong?
+It would be easy to blame the agent, but when Tom, the engineer who connected it, looks into what happened, he finds the answer in his own setup. The agent needed a way into the system, Maya was the person it was there to help, and the quickest way to get it running was to let it use her login. From that day on, everything the agent did was recorded as Maya, because as far as the system could tell, it was Maya.
 
-## Two questions hiding in one
+Tom’s first thought is to get her name off it. He creates a separate key for the agent to use, which solves Maya’s problem, and because the key works so well, the billing agent and the reporting agent end up using it too. A few weeks later a customer’s details are changed by mistake and Priya opens the log again. This time it doesn’t say Maya. It says “shared key”, which could mean any of the three agents, and Tom can’t switch the key off to find out which one it was without stopping all of them.
 
-“Who approved it?” is really two questions:
+<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/two-shortcuts.webp" alt="Left, a borrowed login: one agent wears Maya’s name, and the log shows Maya reading a ticket, finding an order and refunding $250. Right, a shared key: three agents use one key, and the log shows only the shared key for every action." caption="Two ways of connecting an agent, and what the log shows afterwards." width="content" />
 
-1. **Who did this?** Was it Maya, or something acting for Maya?
-2. **Should a person have looked first?** If so, who?
+Most of us would have done the same thing with an afternoon to get an agent working. The two attempts look different, but they go wrong for the same reason. The agent is doing real work in the company, and yet it doesn’t exist anywhere as itself.
 
-They need different answers. Teams often fix the first and assume the second is covered, or add an approval step to a system that still can’t say who is asking. Order 1002 needed both.
+## So Tom gives it a name
 
-## How the log came to say Maya
+Once he sees it that way, the next step feels obvious. When a new person joins the team they get their own account, and nobody would suggest they borrow Maya’s. Tom gives the agent the same thing, an identity of its own, along with a record of who it’s working for. When it picks up a ticket for Maya, the log now says “support agent, for Maya”. One half tells you who did the work, and the other tells you whose work it was.
 
-An agent needs some kind of access to do its work. Two shortcuts are common, because both work on the first day.
+Having both names also settles something Tom had been putting off, which is how much the agent should be allowed to do. If it’s working for Maya, it shouldn’t be able to do anything she can’t. But it shouldn’t get everything she has either, just because she’s the one it’s helping. So it gets the part in the middle, the things that both of them are allowed to do.
 
-**The agent borrows a person’s login.** Maya connects the agent to her account. It can now do everything she can do, and everything it does is recorded as her. The log isn’t lying. As far as the system can tell, it was Maya.
+<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/overlap.webp" alt="Two overlapping circles. Maya can edit customers and close accounts. The agent can send reminders and tag tickets. Both can read tickets and issue refunds, so that is all the agent can do for Maya." caption="What the agent can do when it’s working for Maya." width="content" />
 
-**The agents share a key.** Someone creates one API key for the support agent, and later the billing agent and the reporting agent use it too. Maya is no longer blamed, but now three agents look like one. The key collects every permission any of them ever needed. And if one of them misbehaves, switching the key off stops all three.
+It’s a much better setup than the one he started with. If an agent misbehaves, he can switch off that one and leave everybody else working, and for a while it looks like the problem is behind them.
 
-<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/two-shortcuts.webp" alt="Left, a borrowed login: one agent wears Maya’s name, and the log shows Maya reading a ticket, finding an order and refunding $250. Right, a shared key: three agents use one key, and the log shows only the shared key for every action." caption="Two ways to lose track of who acted." width="content" />
+## Then it happens again
 
-The first shortcut hides the agent behind a person. The second hides it in a crowd. Either way, the question “who did this?” has no good answer, and you only find out when you need one.
+Another customer says they’ve been charged twice, the agent refunds them, and it turns out to be another pending hold. This time the log is perfect, and it shows which agent sent the refund and that it was working for Maya, but the money is gone all the same.
 
-## Give the agent its own name
+It takes the team a moment to see why. Everything they’ve fixed so far was about knowing who did something, and none of it was about whether it should have been done. Maya is allowed to give refunds and so is the agent, so there was nothing to stop it. What this refund needed was somebody to look at the payment first and notice that there was only one charge.
 
-The fix for the first question is to treat the agent as itself, working on someone’s behalf. A person’s assistant doesn’t sign letters as their boss. They sign as themselves, for their boss.
+It’s Priya who points out that finance has worked this way for years. When the company pays a large invoice, the person who enters the payment is never the person who releases it. Nobody takes it as an accusation, because everyone knows a second pair of eyes catches what the first pair has stopped noticing. An agent working for Maya is really on Maya’s side of that arrangement, so the second pair of eyes has to belong to somebody else. What they need now is a way to make sure the agent really does ask.
 
-Identity standards already describe this difference. The [OAuth token exchange standard](https://www.rfc-editor.org/rfc/rfc8693.html) separates impersonation, where the agent can’t be told apart from the person, from delegation, where it keeps its own identity while acting for them. With delegation, the agent’s access token can carry both names:
+<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/two-checks.webp" alt="The support agent, acting for Maya, asks to refund order 1002. First check: can both of them refund orders? If not, it is refused and nobody is asked. Second check: does Priya in finance agree? If not, no money moves. If both pass, the refund goes through once." caption="The refund has to be allowed first, and then somebody else has to agree." width="content" />
 
-```json
-{
-  "sub": "maya",
-  "act": { "sub": "support-agent" }
-}
-```
+## A rule the agent can’t be talked out of
 
-`sub` is the person the work is for. `act` is who is doing it. Any system that receives this can record “the support agent, for Maya” instead of just “Maya”.
+Tom starts with the simplest thing he can think of and adds a line to the agent’s instructions, telling it to always ask finance before sending a refund. That holds up well until a long, angry ticket comes in, insisting that finance has already agreed. The agent takes the customer’s word for it and sends the money.
 
-Two names also make a sensible limit possible: **the agent can do only what both of them are allowed to do.** If Maya can’t issue refunds, an agent working for her can’t either. If the agent was only meant to read tickets, Maya’s access doesn’t stretch it any further.
+Looking back, Tom can see the weak spot. He had asked the agent to remember a rule, which made the rule only as dependable as the agent’s judgment on the day. He needs to take that decision away from it, and that means moving the rule out of the instructions and into the system that sends the refunds. Now it doesn’t matter what the agent has been told or what it believes. When it asks for a refund, the system holds the request, and nothing moves until somebody in finance says yes.
 
-<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/overlap.webp" alt="Two overlapping circles. Maya can edit customers and close accounts. The agent can send reminders and tag tickets. Both can read tickets and issue refunds, so that is all the agent can do for Maya." caption="The agent never gets more than the person it works for, or more than it was given." width="content" />
+<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/where-the-check-goes.webp" alt="Top: a note saying ask first sits in the agent’s instructions, and the agent can go straight past it to the refund system. Bottom: a gate sits in front of the refund system, so every request is checked." caption="The same rule in the instructions, and in the system that sends the refunds." width="content" />
 
-And when something goes wrong, you can switch off one agent. Maya keeps working, and so do the other agents.
+While he’s there, he also gets specific about what a yes covers. It’s for this refund, for this amount, and it can be used once. If the agent comes back with a different amount, that’s a new question and Priya is asked again. And each time she’s asked, she can see who wants the refund, who they’re working for, how much it is and why, so she has something to base her answer on. After that, the refunds stop going wrong.
 
-## Why that still doesn’t save order 1002
+## It works a little too well
 
-Run the story again with this in place. Maya is allowed to issue refunds. The support agent is allowed to issue refunds. So the refund goes through.
+The team is so pleased that they start adding approvals to other things, and within a week Priya is being asked about address changes, draft replies and password resets. By Thursday she’s clicking approve without reading, which puts them more or less back where they started, only slower.
 
-The log is now correct, which helps the next morning. The $250 is still gone.
+So they sit down with the list and ask the same question about each item. If the agent gets this wrong, how hard is it to put right? A clumsy draft takes a minute to fix. Money that has left the account, a deleted customer or an email that’s already in somebody’s inbox is another matter. Those stay with a person, and everything else goes ahead without one, because the log will always show who did it. It has taken them a few months and several lost refunds to get here, and it’s hard not to wonder how that first one would have gone if they’d had all of this from the start.
 
-That’s because permission answers “is this allowed in general?” It can’t answer “is this one a good idea?” The second question needs someone to look at the payment and notice there was only one charge.
+## Back to that first Tuesday
 
-Finance teams solved this long before AI. NIST calls it [separation of duty](https://csrc.nist.gov/glossary/term/Separation_of_Duty), and one form of it is the two-person rule: one authorized person starts the action, and a different one completes it. An agent acting for Maya counts as Maya’s side of that. The second person has to be someone else.
+So imagine the original ticket arriving with everything in place. The agent reads it, finds order 1002 and asks to refund $250. The request stops and waits for Priya, who can see that the support agent is asking on Maya’s behalf because the customer says they paid twice. She opens the payment, finds one charge and one pending hold, and says no. The agent writes back to explain that the second amount will drop off their statement in a few days.
 
-<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/two-checks.webp" alt="The support agent, acting for Maya, asks to refund order 1002. First check: can both of them refund orders? If not, it is refused and nobody is asked. Second check: does Priya in finance agree? If not, no money moves. If both pass, the refund goes through once." caption="Permission comes first, then a person decides." width="content" />
+<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/log-before-after.webp" alt="Before, the log says refund 1002, $250, user Maya. After, it says refund 1002, $250, not sent, requested by the support agent for Maya, denied by Priya in finance." caption="What the log says about order 1002, then and now." width="content" />
 
-## Put the check where the money moves
+The next morning, there’s nothing to walk over and ask Maya about.
 
-The tempting place to add this is the agent’s instructions: “Always ask before issuing a refund.” It will probably work most of the time. But it leaves the agent to decide when the rule applies, and an agent can misread a situation or be talked out of a rule by a cleverly written ticket.
+If you have an agent working somewhere in your own business, it’s worth picking one thing it did last week and trying to answer what Priya wanted to know. Who did this, who was it for, and should somebody have agreed to it first? If the answers don’t come easily, you know where to begin, and it doesn’t need to be a big project. One agent, and one action you’d hate for it to get wrong, is plenty to start with.
 
-The safer place is the system that issues refunds. It checks every request, whoever sends it, and holds the ones that need a person. The agent can’t skip a step it doesn’t control. OWASP gives the same advice in its [guidance on AI agents with too much power](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/): have a person approve high-impact actions, and enforce permissions in the systems the agent calls instead of leaving the decision to the model.
-
-<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/where-the-check-goes.webp" alt="Top: a note saying ask first sits in the agent’s instructions, and the agent can go straight past it to the refund system. Bottom: a gate sits in front of the refund system, so every request is checked." caption="The same rule in two places. Only one of them holds." width="content" />
-
-Three details decide whether an approval means anything:
-
-* **It covers one specific action.** Yes to refunding $250 on order 1002 is not yes to $2,500, or to order 1003.
-* **It works once, and not for long.** An approval that stays open becomes a standing permission nobody remembers giving.
-* **The approver can see what they’re deciding.** Who is asking, for whom, what will happen and why. “Allow this action?” isn’t enough to judge.
-
-## Don’t ask about everything
-
-Once approvals work, it’s natural to add them everywhere. That undoes the benefit.
-
-Anthropic found that people using its coding agent [approved 93% of permission prompts](https://www.anthropic.com/research/claude-code-auto-mode), and described how constant prompts lead people to stop paying close attention to what they approve. An approval nobody reads is a delay, not a safeguard.
-
-So save people for the moments that need them. Good candidates are actions that:
-
-* move money
-* delete something you can’t bring back
-* change who has access to what
-* send something to a customer in your name
-
-Reading a ticket, drafting a reply or looking up an order can go ahead without anyone being asked, as long as the log says who did it.
-
-## Order 1002, one more time
-
-The customer writes in. The agent reads the ticket, finds the order and asks for a $250 refund.
-
-This time it waits. Priya in finance gets the request: the support agent, for Maya, wants to refund $250 on order 1002 because the customer reports being charged twice. She checks the payment, sees one charge and a pending hold, and says no.
-
-No money moves. The agent can tell the customer what really happened. And the log reads: requested by the support agent, for Maya. Denied by Priya.
-
-<Figure image="/content-images/blog/ai-agent-refund-who-approved-it/log-before-after.webp" alt="Before, the log says refund 1002, $250, user Maya. After, it says refund 1002, $250, not sent, requested by the support agent for Maya, denied by Priya in finance." caption="The same refund, before and after." width="content" />
-
-It took longer than four seconds. For a refund, that’s a fair trade.
-
-## Questions to ask about your own agents
-
-You can check where you stand without buying or building anything. Pick one agent and ask:
-
-1. If it did something wrong today, would the log name the agent, or a person who wasn’t there?
-2. Could you switch off that one agent without stopping anything else?
-3. Can it do anything that the person it works for can’t?
-4. Which of its actions would be hardest to undo?
-5. For those actions, what stops it: a line in its instructions, or the system it’s calling?
-
-If the last answer is “a line in its instructions”, start there, with one action.
-
-## Where Pontive fits
-
-We work on this problem, so we’re not neutral about it. Pontive gives each agent its own identity, limits it to what both the agent and the person can do, and can hold the actions you choose until someone approves them.
-
-The ideas in this post don’t depend on us. You can build them yourself or look for them in the tools you already use. If you’re curious how we approach it, our [guide to agent approvals](/docs/guides/agent-approvals) goes into the detail.
+This is the problem we work on at Pontive. We give agents an identity of their own, keep them within what they and the person they’re working for are both allowed to do, and hold the actions you choose until the right person has said yes. If any of Tom’s story felt familiar, you can read more about [how we approach it](/docs/guides/agent-approvals).
