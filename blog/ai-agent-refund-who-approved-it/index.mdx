@@ -2,8 +2,7 @@
 title: Your AI agent just issued a refund. Who approved it?
 excerpt: >-
   An AI agent refunds a customer who was never charged twice, and the log blames
-  someone who was at lunch. The story of how one team works out why, and what it
-  takes to put it right.
+  someone who was at lunch. Here’s how one team puts it right.
 publishedAt: 2026-12-27
 draft: false
 featured: false
@@ -44,33 +43,33 @@ It’s a much better setup than the one he started with. If an agent misbehaves,
 
 ## Then it happens again
 
-Another customer says they’ve been charged twice, the agent refunds them, and it turns out to be another pending hold. This time the log is perfect. It says which agent sent the refund and that it was working for Maya. The money is gone all the same.
+Another customer says they’ve been charged twice, the agent refunds them, and it turns out to be another pending hold. This time the log is perfect, and it shows which agent sent the refund and that it was working for Maya, but the money is gone all the same.
 
 It takes the team a moment to see why. Everything they’ve fixed so far was about knowing who did something, and none of it was about whether it should have been done. Maya is allowed to give refunds and so is the agent, so there was nothing to stop it. What this refund needed was somebody to look at the payment first and notice that there was only one charge.
 
-It’s Priya who points out that finance has worked this way for years. When the company pays a large invoice, the person who enters the payment is never the person who releases it. Nobody is under suspicion. It’s just that a second pair of eyes catches what the first pair has stopped noticing. An agent working for Maya is really on Maya’s side of that arrangement, so the second pair of eyes has to belong to somebody else.
+It’s Priya who points out that finance has worked this way for years. When the company pays a large invoice, the person who enters the payment is never the person who releases it. Nobody takes it as an accusation, because everyone knows a second pair of eyes catches what the first pair has stopped noticing. An agent working for Maya is really on Maya’s side of that arrangement, so the second pair of eyes has to belong to somebody else. What they need now is a way to make sure the agent really does ask.
 
 <Figure image="/content-images/blog/ai-agent-refund-who-approved-it/two-checks.webp" alt="The support agent, acting for Maya, asks to refund order 1002. First check: can both of them refund orders? If not, it is refused and nobody is asked. Second check: does Priya in finance agree? If not, no money moves. If both pass, the refund goes through once." caption="The refund has to be allowed first, and then somebody else has to agree." width="content" />
 
 ## A rule the agent can’t be talked out of
 
-Tom likes the idea, so he adds a line to the agent’s instructions telling it to always ask finance before sending a refund. That holds up well until a long, angry ticket comes in, insisting that finance has already agreed. The agent takes the customer’s word for it and sends the money.
+Tom starts with the simplest thing he can think of and adds a line to the agent’s instructions, telling it to always ask finance before sending a refund. That holds up well until a long, angry ticket comes in, insisting that finance has already agreed. The agent takes the customer’s word for it and sends the money.
 
 Looking back, Tom can see the weak spot. He had asked the agent to remember a rule, which made the rule only as dependable as the agent’s judgment on the day. He needs to take that decision away from it, and that means moving the rule out of the instructions and into the system that sends the refunds. Now it doesn’t matter what the agent has been told or what it believes. When it asks for a refund, the system holds the request, and nothing moves until somebody in finance says yes.
 
 <Figure image="/content-images/blog/ai-agent-refund-who-approved-it/where-the-check-goes.webp" alt="Top: a note saying ask first sits in the agent’s instructions, and the agent can go straight past it to the refund system. Bottom: a gate sits in front of the refund system, so every request is checked." caption="The same rule in the instructions, and in the system that sends the refunds." width="content" />
 
-While he’s there, he also gets specific about what a yes covers. It’s for this refund, for this amount, and it can be used once. If the agent comes back with a different amount, that’s a new question and Priya is asked again. And each time she’s asked, she can see who wants the refund, who they’re working for, how much it is and why, so she has something to base her answer on.
+While he’s there, he also gets specific about what a yes covers. It’s for this refund, for this amount, and it can be used once. If the agent comes back with a different amount, that’s a new question and Priya is asked again. And each time she’s asked, she can see who wants the refund, who they’re working for, how much it is and why, so she has something to base her answer on. After that, the refunds stop going wrong.
 
-## Which works a little too well
+## It works a little too well
 
-The team is so pleased with this that they start adding approvals to other things, and within a week Priya is being asked about address changes, draft replies and password resets. By Thursday she’s clicking approve without reading, which puts them more or less back where they started, only slower.
+The team is so pleased that they start adding approvals to other things, and within a week Priya is being asked about address changes, draft replies and password resets. By Thursday she’s clicking approve without reading, which puts them more or less back where they started, only slower.
 
-So they sit down with the list and ask the same question about each item. If the agent gets this wrong, how hard is it to put right? A clumsy draft takes a minute to fix. Money that has left the account, a deleted customer or an email that’s already in somebody’s inbox is another matter. Those stay with a person, and everything else goes ahead without one, because the log will always show who did it.
+So they sit down with the list and ask the same question about each item. If the agent gets this wrong, how hard is it to put right? A clumsy draft takes a minute to fix. Money that has left the account, a deleted customer or an email that’s already in somebody’s inbox is another matter. Those stay with a person, and everything else goes ahead without one, because the log will always show who did it. It has taken them a few months and several lost refunds to get here, and it’s hard not to wonder how that first one would have gone if they’d had all of this from the start.
 
 ## Back to that first Tuesday
 
-Now imagine the original ticket arriving with all of this in place. The agent reads it, finds order 1002 and asks to refund $250. The request stops and waits for Priya, who can see that the support agent is asking on Maya’s behalf because the customer says they paid twice. She opens the payment, finds one charge and one pending hold, and says no. The agent writes back to explain that the second amount will drop off their statement in a few days.
+So imagine the original ticket arriving with everything in place. The agent reads it, finds order 1002 and asks to refund $250. The request stops and waits for Priya, who can see that the support agent is asking on Maya’s behalf because the customer says they paid twice. She opens the payment, finds one charge and one pending hold, and says no. The agent writes back to explain that the second amount will drop off their statement in a few days.
 
 <Figure image="/content-images/blog/ai-agent-refund-who-approved-it/log-before-after.webp" alt="Before, the log says refund 1002, $250, user Maya. After, it says refund 1002, $250, not sent, requested by the support agent for Maya, denied by Priya in finance." caption="What the log says about order 1002, then and now." width="content" />
 
